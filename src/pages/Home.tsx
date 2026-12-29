@@ -82,7 +82,7 @@ export default function Home() {
           <SimBadge />
         </div>
         <div className="grid sm:grid-cols-2 gap-4 items-center">
-          <TankIllustration levelPercent={state.tank.levelPercent} leakage={state.tank.leakage} compact />
+          <TankIllustration levelPercent={state.tank.levelPercent} leakage={state.tank.leakage} />
           <div className="space-y-3">
             <div className="flex justify-between text-sm">
               <span className="text-slate-500">Tank capacity</span>

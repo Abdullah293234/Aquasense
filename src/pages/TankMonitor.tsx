@@ -1,7 +1,6 @@
 import { ArrowDownToLine, ArrowUpFromLine, AlertTriangle, Cpu, Wifi, Cloud, Activity } from 'lucide-react';
 import { useSim } from '../sim/engine';
-import { Card, SimBadge, StatusPill, TankIllustration } from '../components/ui';
-import { PARAM_MAP } from '../sim/params';
+import { Card, SimBadge, TankIllustration, SensorStatusPanel } from '../components/ui';
 
 export default function TankMonitor() {
   const { state, historyFor } = useSim();
@@ -83,18 +82,8 @@ export default function TankMonitor() {
           </Card>
 
           <Card className="p-4">
-            <h2 className="font-bold text-navy-900 text-sm mb-3">Installed Sensors</h2>
-            <div className="space-y-1.5">
-              {Object.values(readings).map((r) => (
-                <div key={r.paramId} className="flex items-center justify-between text-sm">
-                  <span className="text-slate-600 font-medium">{PARAM_MAP[r.paramId].name}</span>
-                  <span className="flex items-center gap-2">
-                    <span className="font-bold text-navy-900">{r.value} {PARAM_MAP[r.paramId].unit}</span>
-                    <StatusPill status={r.connected ? r.status : 'offline'} />
-                  </span>
-                </div>
-              ))}
-            </div>
+            <h2 className="font-bold text-navy-900 text-sm mb-3">Live Sensor Panel</h2>
+            <SensorStatusPanel readings={readings} />
           </Card>
         </div>
       </div>
