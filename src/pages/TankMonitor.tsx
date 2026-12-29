@@ -4,9 +4,18 @@ import { Card, SimBadge, StatusPill, TankIllustration } from '../components/ui';
 import { PARAM_MAP } from '../sim/params';
 
 export default function TankMonitor() {
-  const { state } = useSim();
+  const { state, historyFor } = useSim();
   const { tank, devices, readings } = state;
   const linkUp = devices.esp32 && devices.wifi;
+
+  // estimated water lost vs highest level in last 24h
+  const lossLiters = (() => {
+    const pts = historyFor(24 * 60 * 60 * 1000);
+    const lvls = pts.map((p) => p.values.level).filter((v): v is number => typeof v === 'number');
+    if (!lvls.length) return 0;
+    const max = Math.max(...lvls);
+    return Math.max(0, Math.round((tank.capacityLiters * (max - tank.levelPercent)) / 100));
+  })();
 
   return (
     <div className="space-y-5 animate-rise">
@@ -91,11 +100,17 @@ export default function TankMonitor() {
       </div>
 
       {tank.leakage && (
-        <Card className="p-4 border-red-200 bg-red-50/60 flex items-center gap-3">
-          <AlertTriangle className="h-6 w-6 text-red-500" />
-          <div>
-            <p className="font-bold text-red-800 text-sm">Leakage Detected (Simulated)</p>
-            <p className="text-xs text-red-600">Water may be escaping. Check valves, joints and the tank base. See the Maintenance guide for inspection steps.</p>
+        <Card className="p-4 border-red-200 bg-red-50/60">
+          <div className="flex items-center gap-3">
+            <AlertTriangle className="h-6 w-6 text-red-500 shrink-0" />
+            <div className="flex-1">
+              <p className="font-bold text-red-800 text-sm">Leakage Detected (Simulated)</p>
+              <p className="text-xs text-red-600">Water may be escaping. Check valves, joints and the tank base.</p>
+            </div>
+            <div className="text-right shrink-0">
+              <p className="text-xl font-extrabold text-red-600">{lossLiters} L</p>
+              <p className="text-[10px] font-semibold text-red-500 uppercase">est. lost / 24h</p>
+            </div>
           </div>
         </Card>
       )}

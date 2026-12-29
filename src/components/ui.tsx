@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
+import { useMemo } from 'react';
+import { LineChart, Line, ResponsiveContainer, YAxis } from 'recharts';
 import { Droplets } from 'lucide-react';
 import { OVERALL_META, STATUS_META, PARAM_MAP } from '../sim/params';
+import { useSim } from '../sim/engine';
 import type { OverallStatus, ParamStatus, SensorReading } from '../types';
 
 export function Logo({ size = 'md' }: { size?: 'sm' | 'md' | 'lg' }) {
@@ -165,6 +168,12 @@ export function TankIllustration({
 export function ReadingCard({ reading }: { reading: SensorReading }) {
   const p = PARAM_MAP[reading.paramId];
   const meta = STATUS_META[reading.status];
+  const { historyFor } = useSim();
+  const spark = useMemo(() => {
+    const pts = historyFor(24 * 60 * 60 * 1000);
+    const step = Math.max(1, Math.floor(pts.length / 60));
+    return pts.filter((_, i) => i % step === 0 || i === pts.length - 1).map((pt) => ({ v: pt.values[reading.paramId] ?? null }));
+  }, [historyFor, reading.paramId]);
   return (
     <Card className="p-4">
       <div className="flex items-start justify-between">
@@ -177,7 +186,16 @@ export function ReadingCard({ reading }: { reading: SensorReading }) {
         </div>
         <span className={`mt-1 h-2.5 w-2.5 rounded-full ${meta.dot}`} />
       </div>
-      <p className={`mt-2 text-[11px] font-semibold ${meta.color}`}>{meta.label}</p>
+      <div className="h-10 mt-2 -mx-1">
+        <ResponsiveContainer width="100%" height="100%">
+          <LineChart data={spark} margin={{ top: 2, right: 2, left: 2, bottom: 2 }}>
+            <YAxis hide domain={['auto', 'auto']} />
+            <Line type="monotone" dataKey="v" stroke={reading.status === 'normal' ? '#10b981' : reading.status === 'warning' ? '#f59e0b' : '#ef4444'} strokeWidth={1.5} dot={false} connectNulls={false} isAnimationActive={false} />
+          </LineChart>
+        </ResponsiveContainer>
+      </div>
+      <p className="text-[9px] text-slate-300 -mt-1 mb-1">24h trend · simulated</p>
+      <p className={`mt-1 text-[11px] font-semibold ${meta.color}`}>{meta.label}</p>
       <p className="mt-1 text-[11px] leading-relaxed text-slate-500">{p.description}</p>
     </Card>
   );

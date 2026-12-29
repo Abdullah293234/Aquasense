@@ -4,7 +4,7 @@ import { useSim } from '../sim/engine';
 import { OVERALL_META, PARAM_MAP } from '../sim/params';
 import { generateWaterSummary } from '../sim/ai';
 import { Card, StatusPill, SimBadge } from '../components/ui';
-import { ChevronDown, FileText, FlaskConical, Bot } from 'lucide-react';
+import { ChevronDown, FileText, FlaskConical, Bot, Printer } from 'lucide-react';
 
 const SENSOR_IDS = ['ph', 'tds', 'turbidity', 'temperature', 'ec', 'do', 'level'];
 
@@ -30,7 +30,15 @@ export default function Report() {
             {report ? new Date(report.timestamp).toLocaleString() : 'Live readings (no test run yet)'}
           </p>
         </div>
-        <SimBadge />
+        <div className="flex items-center gap-2 no-print">
+          <SimBadge />
+          <button
+            onClick={() => window.print()}
+            className="flex items-center gap-1.5 text-xs font-bold text-navy-800 bg-white border border-slate-200 rounded-xl px-3 py-2 hover:border-aqua-300"
+          >
+            <Printer className="h-3.5 w-3.5" /> Print / PDF
+          </button>
+        </div>
       </div>
 
       {/* household + summary card */}

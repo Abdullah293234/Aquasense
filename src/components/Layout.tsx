@@ -1,7 +1,8 @@
+import { useEffect, useRef, useState } from 'react';
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import {
   Home, FlaskConical, FileText, Droplets, Bot, History, Bell,
-  Wrench, Settings, LogOut, ShieldCheck,
+  Wrench, Settings, LogOut, ShieldCheck, X, AlertTriangle,
 } from 'lucide-react';
 import { useAuth } from '../app/auth';
 import { useSim } from '../sim/engine';
@@ -31,6 +32,24 @@ export default function Layout() {
   const { user, logout } = useAuth();
   const { activeAlerts } = useSim();
   const nav = useNavigate();
+
+  // ── alert toast ──
+  const [toast, setToast] = useState<(typeof activeAlerts)[number] | null>(null);
+  const seenRef = useRef<Set<string>>(new Set());
+  useEffect(() => {
+    // mark existing alerts as seen on mount so we only toast NEW ones
+    if (seenRef.current.size === 0) {
+      activeAlerts.forEach((a) => seenRef.current.add(a.id));
+      return;
+    }
+    const fresh = activeAlerts.find((a) => !seenRef.current.has(a.id));
+    if (fresh) {
+      seenRef.current.add(fresh.id);
+      setToast(fresh);
+      const t = setTimeout(() => setToast(null), 6000);
+      return () => clearTimeout(t);
+    }
+  }, [activeAlerts]);
 
   return (
     <div className="min-h-screen bg-gradient-to-br from-navy-50 via-sky-50/60 to-white flex">
@@ -110,6 +129,23 @@ export default function Layout() {
         <main className="flex-1 px-4 sm:px-6 py-5 pb-24 lg:pb-8 max-w-5xl w-full mx-auto">
           <Outlet />
         </main>
+
+        {/* ── Alert toast ── */}
+        {toast && (
+          <button
+            onClick={() => { nav('/alerts'); setToast(null); }}
+            className="fixed bottom-20 lg:bottom-6 left-1/2 -translate-x-1/2 z-50 w-[calc(100%-2rem)] max-w-md rounded-2xl border border-red-200 bg-white shadow-2xl p-3.5 flex items-start gap-3 animate-rise text-left"
+          >
+            <span className="h-9 w-9 rounded-xl bg-red-50 border border-red-200 flex items-center justify-center shrink-0">
+              <AlertTriangle className="h-4.5 w-4.5 h-[18px] w-[18px] text-red-500" />
+            </span>
+            <span className="flex-1 min-w-0">
+              <span className="block text-sm font-bold text-navy-900">{toast.title}</span>
+              <span className="block text-xs text-slate-500 truncate">{toast.message}</span>
+            </span>
+            <X className="h-4 w-4 text-slate-300 shrink-0" onClick={(e) => { e.stopPropagation(); setToast(null); }} />
+          </button>
+        )}
 
         {/* ── Mobile bottom nav ── */}
         <nav className="lg:hidden fixed bottom-0 inset-x-0 z-30 bg-white/90 backdrop-blur border-t border-slate-200">

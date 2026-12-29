@@ -68,3 +68,10 @@ body {
 .animate-rise {
   animation: rise 0.35s ease-out both;
 }
+
+@media print {
+  aside, header, nav, .no-print { display: none !important; }
+  body { background: #fff !important; }
+  main { padding: 0 !important; max-width: 100% !important; }
+  .print-block { break-inside: avoid; }
+}
