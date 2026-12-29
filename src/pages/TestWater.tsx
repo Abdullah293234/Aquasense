@@ -2,7 +2,7 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   Play, CheckCircle2, Loader2, Wifi, Cloud, Cpu, FileCheck2,
-  FlaskConical, SkipForward,
+  FlaskConical, SkipForward, ScanLine,
 } from 'lucide-react';
 import { useSim } from '../sim/engine';
 import { PARAM_MAP } from '../sim/params';
@@ -38,6 +38,9 @@ export default function TestWater() {
   const { state, recordWaterTest } = useSim();
   const nav = useNavigate();
   const [phase, setPhase] = useState<Phase>('ready');
+  const [mode, setMode] = useState<'all' | 'single'>('all');
+  const [selected, setSelected] = useState<string>('ph');
+  const [activeIds, setActiveIds] = useState<string[]>(SENSOR_IDS);
   const [stepIdx, setStepIdx] = useState(-1);
   const [sensorIdx, setSensorIdx] = useState(-1);
   const [stages, setStages] = useState<Record<string, SensorStage>>({});
@@ -57,18 +60,19 @@ export default function TestWater() {
 
   useEffect(() => () => clearTimers(), []);
 
-  const start = () => {
+  const start = (ids: string[]) => {
     clearTimers();
+    setActiveIds(ids);
     setPhase('running');
     setStepIdx(0);
     setSensorIdx(-1);
-    setStages(Object.fromEntries(SENSOR_IDS.map((id) => [id, 'idle'])));
+    setStages(Object.fromEntries(SENSOR_IDS.map((id) => [id, ids.includes(id) ? 'idle' : 'idle'])));
 
     // Step 0 done → step 1 (sensors)
     later(() => {
       setStepIdx(1);
-      // activate sensors sequentially: init → connecting → measuring → received
-      SENSOR_IDS.forEach((id, i) => {
+      // activate selected sensors sequentially: init → connecting → measuring → received
+      ids.forEach((id, i) => {
         const base = i * 1300;
         later(() => setStages((s) => ({ ...s, [id]: 'init' })), base);
         later(() => setStages((s) => ({ ...s, [id]: 'connecting' })), base + 350);
@@ -76,7 +80,7 @@ export default function TestWater() {
         later(() => setStages((s) => ({ ...s, [id]: 'received' })), base + 1150);
         later(() => setSensorIdx(i + 1), base + 1150);
       });
-      const sensorsEnd = SENSOR_IDS.length * 1300 + 400;
+      const sensorsEnd = ids.length * 1300 + 400;
       later(() => setStepIdx(2), sensorsEnd);
       later(() => setStepIdx(3), sensorsEnd + 1200);
       later(() => setStepIdx(4), sensorsEnd + 2400);
@@ -91,12 +95,12 @@ export default function TestWater() {
 
   const skip = () => {
     clearTimers();
-    setStages(Object.fromEntries(SENSOR_IDS.map((id) => [id, 'received'])));
+    setStages(Object.fromEntries(activeIds.map((id) => [id, 'received' as SensorStage])));
     recordWaterTest();
     nav('/results');
   };
 
-  const progress = phase === 'ready' ? 0 : phase === 'done' ? 100 : Math.round(((stepIdx + (sensorIdx >= 0 && stepIdx === 1 ? sensorIdx / SENSOR_IDS.length : 0)) / STEPS.length) * 100);
+  const progress = phase === 'ready' ? 0 : phase === 'done' ? 100 : Math.round(((stepIdx + (sensorIdx >= 0 && stepIdx === 1 ? sensorIdx / Math.max(1, activeIds.length) : 0)) / STEPS.length) * 100);
 
   // ── READY SCREEN ──
   if (phase === 'ready') {
@@ -118,24 +122,44 @@ export default function TestWater() {
           <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
             {SENSOR_IDS.map((id) => {
               const p = PARAM_MAP[id];
+              const isSel = mode === 'single' && selected === id;
               return (
-                <div key={id} className="rounded-xl bg-slate-50 border border-slate-100 px-3 py-2 text-center">
+                <button
+                  key={id}
+                  onClick={() => { setMode('single'); setSelected(id); }}
+                  className={`rounded-xl border px-3 py-2 text-center transition ${
+                    isSel ? 'bg-aqua-50 border-aqua-400 ring-2 ring-aqua-200' : 'bg-slate-50 border-slate-100 hover:border-aqua-300'
+                  }`}
+                >
                   <p className="text-xs font-bold text-navy-800">{p.name}</p>
                   <p className="text-[10px] text-slate-400">{p.unit || '—'}</p>
-                </div>
+                </button>
               );
             })}
           </div>
           <p className="mt-3 text-[11px] text-slate-400">
-            Arsenic & microbial contamination are tested separately as specialized lab modules — they are not measured by these sensors.
+            Tap a sensor to test it individually, or use the buttons below. Arsenic & microbial contamination are tested separately as specialized lab modules.
           </p>
         </Card>
-        <button
-          onClick={start}
-          className="w-full rounded-2xl bg-gradient-to-r from-aqua-500 to-navy-700 text-white font-extrabold text-lg py-4 flex items-center justify-center gap-3 shadow-xl shadow-aqua-500/30 hover:opacity-90 active:scale-[0.99] transition"
-        >
-          <Play className="h-6 w-6" /> START WATER TEST
-        </button>
+
+        {/* two test options */}
+        <div className="grid sm:grid-cols-2 gap-3">
+          <button
+            onClick={() => start(SENSOR_IDS)}
+            className="rounded-2xl bg-gradient-to-r from-aqua-500 to-navy-700 text-white font-extrabold text-base py-4 flex items-center justify-center gap-3 shadow-xl shadow-aqua-500/30 hover:opacity-90 active:scale-[0.99] transition"
+          >
+            <Play className="h-6 w-6" /> TEST ALL
+          </button>
+          <button
+            onClick={() => start([selected])}
+            className="rounded-2xl bg-white border-2 border-aqua-300 text-navy-900 font-extrabold text-base py-4 flex items-center justify-center gap-3 shadow-lg shadow-aqua-500/10 hover:border-aqua-400 hover:bg-aqua-50/50 active:scale-[0.99] transition"
+          >
+            <ScanLine className="h-6 w-6 text-aqua-600" /> TEST {PARAM_MAP[selected].name.toUpperCase()}
+          </button>
+        </div>
+        <p className="text-center text-[11px] text-slate-400">
+          TEST ALL runs every sensor · Individual test runs only the selected sensor ({PARAM_MAP[selected].name})
+        </p>
       </div>
     );
   }
@@ -145,8 +169,14 @@ export default function TestWater() {
     <div className="max-w-2xl mx-auto space-y-5 animate-rise">
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-2xl font-extrabold text-navy-900">Testing your water…</h1>
-          <p className="text-sm text-slate-500">Simulated sensor activation sequence</p>
+          <h1 className="text-2xl font-extrabold text-navy-900">
+            {activeIds.length === 1 ? `Testing ${PARAM_MAP[activeIds[0]].name}…` : 'Testing your water…'}
+          </h1>
+          <p className="text-sm text-slate-500">
+            {activeIds.length === 1
+              ? `Individual sensor test — ${PARAM_MAP[activeIds[0]].name} (${PARAM_MAP[activeIds[0]].unit || 'pH'})`
+              : 'Simulated sensor activation sequence'}
+          </p>
         </div>
         {phase === 'running' && (
           <button onClick={skip} className="flex items-center gap-1 text-xs font-semibold text-slate-500 hover:text-navy-800 border border-slate-200 rounded-lg px-3 py-1.5">
@@ -180,7 +210,7 @@ export default function TestWater() {
                   <p className={`text-sm font-semibold ${status === 'pending' ? 'text-slate-400' : 'text-navy-900'}`}>{s.label}</p>
                   {s.id === 'sensors' && status === 'active' && (
                     <div className="mt-2 grid grid-cols-2 sm:grid-cols-4 gap-1.5">
-                      {SENSOR_IDS.map((id) => {
+                      {activeIds.map((id) => {
                         const st = stages[id] || 'idle';
                         return (
                           <div key={id} className={`rounded-lg px-2 py-1.5 text-center border ${
