@@ -58,8 +58,8 @@ export default function Layout() {
         <div className="flex items-center gap-3 px-5 py-5 border-b border-slate-100">
           <Logo />
           <div>
-            <p className="font-extrabold text-navy-900 leading-tight">AquaSense</p>
-            <p className="text-[10px] text-slate-400 font-medium">Smart Water. Safer Homes.</p>
+            <p className="font-extrabold text-navy-900 leading-tight text-base">AquaSense</p>
+            <p className="text-[10px] text-slate-400 font-medium leading-tight">Smart Water Quality Monitoring System</p>
           </div>
         </div>
         <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-1">
@@ -111,12 +111,15 @@ export default function Layout() {
         {/* top bar */}
         <header className="sticky top-0 z-20 bg-white/80 backdrop-blur border-b border-slate-200/70">
           <div className="flex items-center justify-between px-4 sm:px-6 h-14">
-            <div className="flex items-center gap-2 lg:hidden">
+            <div className="flex items-center gap-2 lg:hidden min-w-0">
               <Logo size="sm" />
-              <span className="font-extrabold text-navy-900">AquaSense</span>
+              <div className="min-w-0">
+                <p className="font-extrabold text-navy-900 leading-tight truncate">AquaSense</p>
+                <p className="text-[9px] text-slate-400 font-medium leading-tight truncate">Smart Water Quality Monitoring System</p>
+              </div>
             </div>
-            <div className="hidden lg:block text-sm text-slate-500">
-              Smart Water. Safer Homes.
+            <div className="hidden lg:block text-sm font-semibold text-navy-800">
+              AquaSense – Smart Water Quality Monitoring System
             </div>
             <div className="flex items-center gap-2">
               <SimBadge />
