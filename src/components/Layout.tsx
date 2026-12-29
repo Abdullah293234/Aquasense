@@ -118,9 +118,7 @@ export default function Layout() {
                 <p className="text-[9px] text-slate-400 font-medium leading-tight truncate">Smart Water Quality Monitoring System</p>
               </div>
             </div>
-            <div className="hidden lg:block text-sm font-semibold text-navy-800">
-              AquaSense – Smart Water Quality Monitoring System
-            </div>
+            <div className="flex-1" />
             <div className="flex items-center gap-2">
               <SimBadge />
               <ShieldCheck className="h-4 w-4 text-emerald-500" />
