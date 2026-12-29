@@ -156,7 +156,7 @@ export function TankIllustration({
     const st = sensorStates?.[p.id] ?? 'idle';
     const color = NODE_COLOR[st];
     const ly = p.y;
-    const lx = p.side === 'left' ? 66 : 314;
+    const lx = p.side === 'left' ? 74 : 342;
     const anchor = p.side === 'left' ? 'end' : 'start';
     const lineX = p.side === 'left' ? p.x - 14 : p.x + 14;
     return (
@@ -169,7 +169,7 @@ export function TankIllustration({
   };
 
   return (
-    <svg viewBox="0 0 380 370" className="w-full h-auto select-none">
+    <svg viewBox="0 0 430 370" className="w-full h-auto select-none">
       <defs>
         <linearGradient id="waterG3" x1="0" y1="0" x2="0" y2="1">
           <stop offset="0%" stopColor="#7dd3fc" />
@@ -194,8 +194,8 @@ export function TankIllustration({
       {/* ── outlet pipe + flow sensor (right, non-submerged) ── */}
       <rect x={TANK.x + TANK.w - 6} y={TANK_BOTTOM - 14} width="46" height="12" rx="5" fill="#cbd5e1" />
       <rect x={292} y={TANK_BOTTOM - 17} width="16" height="18" rx="4" fill="#f1f5f9" stroke={NODE_COLOR[sensorStates?.flow ?? 'idle']} strokeWidth="1.6" />
-      <text x="330" y={TANK_BOTTOM - 4} fontSize="10.5" fontWeight="700" fill="#334155">Flow</text>
-      <line x1="308" y1={TANK_BOTTOM - 8} x2="324" y2={TANK_BOTTOM - 8} stroke="#e2e8f0" strokeWidth="1" />
+      <text x="344" y={TANK_BOTTOM - 4} fontSize="10.5" fontWeight="700" fill="#334155">Flow</text>
+      <line x1="308" y1={TANK_BOTTOM - 8} x2="336" y2={TANK_BOTTOM - 8} stroke="#e2e8f0" strokeWidth="1" />
 
       {/* ── tank body (glass) ── */}
       <rect x={TANK.x} y={TANK.y} width={TANK.w} height={TANK.h} rx={TANK.rx} fill="url(#glassG3)" stroke="#7dd3fc" strokeWidth="3" />
@@ -239,10 +239,10 @@ export function TankIllustration({
 
       {/* ── level gauge (right exterior) ── */}
       <g>
-        <rect x="330" y={TANK_TOP} width="8" height={TANK.h - 8} rx="4" fill="#e2e8f0" />
-        <rect x="330" y={TANK_BOTTOM - ((TANK.h - 8) * lvl) / 100} width="8" height={((TANK.h - 8) * lvl) / 100} rx="4" fill="#0ea5e9" />
+        <rect x="402" y={TANK_TOP} width="8" height={TANK.h - 8} rx="4" fill="#e2e8f0" />
+        <rect x="402" y={TANK_BOTTOM - ((TANK.h - 8) * lvl) / 100} width="8" height={((TANK.h - 8) * lvl) / 100} rx="4" fill="#0ea5e9" />
         {[25, 50, 75].map((p) => (
-          <line key={p} x1="326" y1={TANK_BOTTOM - ((TANK.h - 8) * p) / 100} x2="338" y2={TANK_BOTTOM - ((TANK.h - 8) * p) / 100} stroke="#94a3b8" strokeWidth="1" />
+          <line key={p} x1="398" y1={TANK_BOTTOM - ((TANK.h - 8) * p) / 100} x2="410" y2={TANK_BOTTOM - ((TANK.h - 8) * p) / 100} stroke="#94a3b8" strokeWidth="1" />
         ))}
       </g>
 
