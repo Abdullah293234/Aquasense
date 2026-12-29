@@ -181,14 +181,14 @@ export default function Home() {
       </Card>
 
       {/* quick status strip */}
-      <Card className="p-4 flex items-center gap-3 text-sm">
-        <CalendarClock className="h-5 w-5 text-aqua-600 shrink-0" />
-        <p className="text-slate-600">
-          {state.lastTestAt
-            ? <>Last simulated test: <span className="font-semibold text-navy-900">{new Date(state.lastTestAt).toLocaleString()}</span>. Routine sensors update live.</>
-            : 'No test yet — tap <span className="font-semibold text-aqua-700">Test Water</span> to run your first simulated test.'}
-        </p>
-      </Card>
+      {state.lastTestAt && (
+        <Card className="p-4 flex items-center gap-3 text-sm">
+          <CalendarClock className="h-5 w-5 text-aqua-600 shrink-0" />
+          <p className="text-slate-600">
+            Last simulated test: <span className="font-semibold text-navy-900">{new Date(state.lastTestAt).toLocaleString()}</span>. Routine sensors update live.
+          </p>
+        </Card>
+      )}
     </div>
   );
 }
